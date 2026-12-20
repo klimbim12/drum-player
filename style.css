@@ -91,6 +91,7 @@ input[type=range] { flex: 1; accent-color: var(--lime); height: 44px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
 /* 상단 탭 */
+.topbar .app { margin-right: auto; }
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .tabs { display: flex; gap: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px; }
 .tabs button { border: 0; background: none; border-radius: 999px; padding: 0 16px; height: 38px; font-size: 15px; }

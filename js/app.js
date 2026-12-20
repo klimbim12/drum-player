@@ -441,6 +441,23 @@
       $("loadinfo").textContent = n < all ? `드럼 소리 불러오는 중 ${n}/${all}` : "";
     });
   }
+  // Claude 데스크톱 앱에서 열면 '앱으로 설치' 버튼을 보여줘요
+  (async () => {
+    if (!window.claude || !window.claude.use) return;
+    const desktop = await window.claude.use("desktop").catch(() => null);
+    if (!desktop || desktop.fs || !desktop.install) return; // 이미 설치된 앱 안이거나 설치 불가
+    const btn = $("install");
+    const state = await desktop.install.state().catch(() => null);
+    if (state === "available") {
+      btn.hidden = false;
+      btn.addEventListener("click", () => desktop.install.request().catch(() => {}));
+    } else if (state === "installed" && desktop.install.open) {
+      btn.hidden = false;
+      btn.textContent = "설치한 앱으로 열기";
+      btn.addEventListener("click", () => desktop.install.open().catch(() => {}));
+    }
+  })();
+
   const hot = window.claude && window.claude.hot;
   if (hot) hot.snapshot(() => ({ bpm: state.bpm, loop: state.loop, metro: state.metro, sel: state.sel }));
   hot && hot.ready ? hot.ready(boot) : boot((hot && hot.data) || {});
