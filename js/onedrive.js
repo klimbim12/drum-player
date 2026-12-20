@@ -69,7 +69,7 @@ window.OneDrive = (() => {
       app = new msal.PublicClientApplication({
         auth: {
           clientId: clientId(),
-          authority: "https://login.microsoftonline.com/common",
+          authority: "https://login.microsoftonline.com/" + ((window.APP_CONFIG && window.APP_CONFIG.ONEDRIVE_TENANT) || "common"),
           redirectUri: location.origin + location.pathname,
         },
         cache: { cacheLocation: "localStorage" },
