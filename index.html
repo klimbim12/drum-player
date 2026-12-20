@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>드럼 연습 플레이어</title>
+<meta name="claude:search" content="드럼 악보를 보면서 연습하는 플레이어. 악보 위를 드래그해 구간을 고르면 그 부분만 반복 재생하고, 속도를 원곡 템포 기준으로 늦추거나 빠르게 할 수 있다. 검은 바탕에 종이 같은 악보 카드와 연두색 재생 커서가 있는 연습용 앱.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p class="app">드럼 연습 플레이어</p>
+    <h1 id="title">악보</h1>
+    <p id="meta" class="meta"></p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="paper">
+    <div class="paperhead">
+      <span id="selinfo">전체 곡</span>
+      <button id="clear" class="ghost" hidden>구간 지우기</button>
+    </div>
+    <div class="stage">
+      <div id="score"></div>
+      <div id="overlay"><div id="cursor"></div></div>
+    </div>
+    <p class="hint">악보를 드래그하면 그 구간만 반복해요. 한 번 탭하면 그 박만 골라져요.</p>
+  </section>
+
+  <section class="deck">
+    <div id="timeline" class="timeline" aria-label="재생 위치">
+      <div id="tlsel" class="tlsel" hidden></div>
+      <div id="progress" class="progress"></div>
+    </div>
+    <div class="times"><span id="now">0:00</span><span id="total">0:00</span></div>
+
+    <div class="transport">
+      <button id="rewind" class="round" aria-label="구간 처음으로">
+        <svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>
+      </button>
+      <button id="play" class="round big" aria-label="재생">
+        <svg class="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>
+        <svg class="i-stop" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+      </button>
+      <button id="loop" class="pill" aria-pressed="true">
+        <svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/></svg>반복
+      </button>
+      <button id="metro" class="pill" aria-pressed="false">
+        <svg viewBox="0 0 24 24"><path d="M12 2 6 22h12L12 2zm0 5 1 4-3 6h-1.5zM14 17l-1-3 1.6-1.5L16 17z"/></svg>메트로놈
+      </button>
+    </div>
+
+    <div class="tempo">
+      <div class="tempohead">
+        <span>속도</span>
+        <strong><span id="bpmval">80</span> BPM</strong>
+        <span id="pct" class="pct">100%</span>
+      </div>
+      <div class="sliderrow">
+        <button id="slower" class="round sm" aria-label="5 BPM 느리게">−</button>
+        <input id="bpm" type="range" min="30" max="240" step="1" value="80" aria-label="템포">
+        <button id="faster" class="round sm" aria-label="5 BPM 빠르게">+</button>
+      </div>
+      <div class="presets">
+        <button class="chip" data-pct="50">50%</button>
+        <button class="chip" data-pct="70">70%</button>
+        <button class="chip" data-pct="85">85%</button>
+        <button class="chip" data-pct="100">원곡 <span id="origbpm">80</span></button>
+        <button class="chip" data-pct="120">120%</button>
+      </div>
+    </div>
+  </section>
+  <p class="foot">스페이스바로 재생·정지할 수 있어요. 소리는 브라우저에서 합성한 드럼 소리예요.</p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/vexflow@4.2.5/build/cjs/vexflow.js"></script>
+<script src="js/song.js"></script>
+<script src="js/notation.js"></script>
+<script src="js/score.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
