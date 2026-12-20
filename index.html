@@ -12,13 +12,49 @@
 <body>
 <header>
   <div class="wrap">
-    <p class="app">드럼 연습 플레이어</p>
-    <h1 id="title">악보</h1>
-    <p id="meta" class="meta"></p>
+    <div class="topbar">
+      <p class="app">드럼 연습 플레이어</p>
+      <nav class="tabs">
+        <button data-view="practice" aria-current="true">연습</button>
+        <button data-view="import" aria-current="false">악보 가져오기</button>
+      </nav>
+    </div>
   </div>
 </header>
 
 <main class="wrap">
+ <div id="practice">
+  <div class="songhead">
+    <div>
+      <h1 id="title">악보</h1>
+      <p id="meta" class="meta"></p>
+    </div>
+    <div class="songtools">
+      <select id="songs" aria-label="곡 고르기"></select>
+      <button id="edit" class="pill" aria-expanded="false">악보 고치기</button>
+      <button id="delsong" class="pill" hidden>삭제</button>
+    </div>
+  </div>
+  <div id="confirmdel" class="notice" hidden>
+    <span>이 곡을 지울까요? 되돌릴 수 없어요.</span>
+    <button id="delyes" class="pill danger">지우기</button>
+    <button id="delno" class="pill">취소</button>
+  </div>
+  <section id="warnings" class="notice warn" hidden>
+    <strong>AI가 확실하지 않다고 한 부분이에요. 악보와 비교해 보세요.</strong>
+    <ul id="warnlist"></ul>
+  </section>
+  <section id="editor" class="editor" hidden>
+    <p class="edithelp">한 줄이 한 마디예요. <code>윗성부 | 아랫성부  # 메모</code> 형식이고, 음표는 <code>악기:길이</code>로 적어요.
+      악기: hh 하이햇, oh 오픈하이햇, rd 라이드, cr 크래시, sn 스네어, ht 하이탐, mt 미드탐, ft 플로어탐, bd 킥, r 쉼표.
+      길이: 4 4분, 8 8분, 16 16분, 32 32분, 뒤에 <code>.</code>을 붙이면 점음표. 동시에 치면 <code>hh+sn:8</code>, 액센트는 <code>cr!:16</code>.</p>
+    <textarea id="edittext" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+    <pre id="editmsg" class="editmsg"></pre>
+    <div class="editbtns">
+      <button id="editapply" class="pill solid">적용하고 저장</button>
+      <button id="editcancel" class="pill">닫기</button>
+    </div>
+  </section>
   <section class="paper">
     <div class="paperhead">
       <span id="selinfo">전체 곡</span>
@@ -75,13 +111,61 @@
     </div>
   </section>
   <p class="foot">스페이스바로 재생·정지할 수 있어요. 소리는 실제 어쿠스틱 드럼 녹음(SM Drums, 퍼블릭 도메인)이에요. <span id="loadinfo"></span></p>
+ </div>
+
+ <div id="import" hidden>
+  <h1 class="imph">악보 가져오기</h1>
+  <p class="meta">PDF 전체를 올리거나, 연습하고 싶은 부분만 사진·화면 캡처로 올리면 AI가 읽어서 연습용 악보로 만들어요.</p>
+
+  <label id="drop" class="drop" for="file">
+    <strong>PDF나 사진을 여기에 놓거나 눌러서 고르세요</strong>
+    <span>화면 캡처는 이 화면에서 바로 붙여넣기(⌘V / Ctrl+V) 해도 돼요</span>
+    <input id="file" type="file" accept="application/pdf,image/*" multiple>
+  </label>
+
+  <div id="pagebar" class="pagebar" hidden>
+    <span>체크한 쪽만 변환해요. 일부만 쓰려면 쪽 위를 드래그해서 잘라요.</span>
+    <button id="cropmode" class="pill" aria-pressed="false">폰에서 자르기</button>
+    <button id="clearpages" class="pill">모두 지우기</button>
+  </div>
+  <div id="pages" class="pages"></div>
+
+  <div class="convertbox">
+    <div class="fields">
+      <label>곡 제목 <input id="ititle" type="text" placeholder="비워 두면 악보에서 읽어요"></label>
+      <label>원곡 템포 (BPM) <input id="ibpm" type="number" min="20" max="300" inputmode="numeric" placeholder="악보에서 읽어요"></label>
+    </div>
+    <button id="convert" class="round big wide" disabled>AI로 변환하기</button>
+    <p id="istatus" class="istatus" role="status"></p>
+  </div>
+
+  <section class="keybox">
+    <h2>Anthropic API 키</h2>
+    <p class="meta">변환은 내 API 키로 해요. 키는 이 브라우저에만 저장되고 Anthropic 말고는 어디에도 보내지 않아요.
+      키는 <a href="https://console.anthropic.com/settings/keys">Anthropic 콘솔</a>에서 만들 수 있고, 악보 한 쪽에 보통 몇십~몇백 원 정도 들어요.</p>
+    <p id="keynote" class="meta"></p>
+    <div id="keyform" class="keyform">
+      <input id="apikey" type="password" placeholder="sk-ant-..." autocomplete="off" aria-label="API 키">
+      <button id="savekey" class="pill solid">저장</button>
+    </div>
+    <div id="keyset" class="keyform" hidden>
+      <span>키가 저장되어 있어요.</span>
+      <button id="forgetkey" class="pill">키 지우기</button>
+    </div>
+  </section>
+ </div>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/vexflow@4.2.5/build/cjs/vexflow.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";</script>
 <script src="js/song.js"></script>
 <script src="js/notation.js"></script>
 <script src="js/score.js"></script>
 <script src="js/audio.js"></script>
+<script src="js/library.js"></script>
+<script src="js/convert.js"></script>
+<script src="js/importer.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

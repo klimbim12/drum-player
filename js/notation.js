@@ -45,7 +45,7 @@ window.Notation = (() => {
     const bars = song.bars.map((b, i) => {
       const up = parseVoice(b.up || "r:1", `${i + 1}마디 윗성부`);
       const down = parseVoice(b.down || "", `${i + 1}마디 아랫성부`);
-      return { up: up.notes, down: down.notes, start: i * barUnits };
+      return { up: up.notes, down: down.notes, start: i * barUnits, note: b.note || "" };
     });
     const events = new Map(); // 절대 위치 -> [{id, accent}]
     bars.forEach((bar) => {

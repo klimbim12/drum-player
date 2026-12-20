@@ -64,6 +64,8 @@ window.Score = (() => {
       if (col === 0) stave.addClef("percussion");
       if (i === 0) stave.addTimeSignature(song.time.join("/"));
       if (i === parsed.bars.length - 1) stave.setEndBarType(VF.Barline.type.END);
+      if (col === 0 && i > 0) stave.setMeasure(i + 1);
+      if (bar.note) stave.setText(bar.note, VF.Modifier.Position.ABOVE, { shift_y: -8, justification: VF.TextNote.Justification.LEFT });
       stave.setContext(ctx).draw();
 
       const upNotes = bar.up.map((n) => makeNote(n, 1));

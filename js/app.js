@@ -1,10 +1,10 @@
 {
   const $ = (id) => document.getElementById(id);
-  const song = window.SONG;
-  const parsed = Notation.parseSong(song);
+  let song = null;
+  let parsed = null;
 
   const state = {
-    bpm: song.bpm,
+    bpm: 80,
     loop: true,
     metro: false,
     sel: null, // {a, b} 칸 단위
@@ -25,6 +25,7 @@
   const scoreEl = $("score");
   const overlay = $("overlay");
   function draw() {
+    if (!parsed) return;
     layout = Score.render(scoreEl, parsed, song);
     drawSel();
     drawCursor(state.playing ? currentUnit() : state.pos);
@@ -298,28 +299,144 @@
   const syncLoop = toggle("loop", "loop");
   const syncMetro = toggle("metro", "metro");
 
-  // ---------- 상태 저장 (새로고침해도 유지) ----------
+  // ---------- 곡 불러오기·저장 (새로고침해도 유지) ----------
+  const stateKey = () => "drum-player:state:" + song.id;
   function save() {
+    if (!song) return;
     try {
-      localStorage.setItem("drum-player:" + song.title, JSON.stringify({ bpm: state.bpm, loop: state.loop, metro: state.metro, sel: state.sel }));
+      localStorage.setItem(stateKey(), JSON.stringify({ bpm: state.bpm, loop: state.loop, metro: state.metro, sel: state.sel }));
+      localStorage.setItem("drum-player:last", song.id);
     } catch {}
   }
-  function boot(d) {
-    let s = d && d.bpm ? d : null;
-    if (!s) {
+
+  function loadSong(s, restore) {
+    if (state.playing) halt();
+    song = s;
+    parsed = Notation.parseSong(song);
+    let saved = restore && restore.bpm ? restore : null;
+    if (!saved) {
       try {
-        s = JSON.parse(localStorage.getItem("drum-player:" + song.title) || "null");
+        saved = JSON.parse(localStorage.getItem(stateKey()) || "null");
       } catch {}
     }
-    if (s) Object.assign(state, { bpm: s.bpm || state.bpm, loop: s.loop ?? true, metro: !!s.metro, sel: s.sel || null });
+    Object.assign(state, { bpm: song.bpm, sel: null, pos: 0 });
+    if (saved) Object.assign(state, { bpm: saved.bpm || song.bpm, loop: saved.loop ?? true, metro: !!saved.metro, sel: saved.sel || null });
+    if (state.sel && (state.sel.b > parsed.total || state.sel.a >= state.sel.b)) state.sel = null;
     $("title").textContent = song.title;
     $("meta").textContent = `${song.bars.length}마디 · ${song.time.join("/")} · 원곡 ${song.bpm} BPM`;
     $("origbpm").textContent = song.bpm;
+    $("delsong").hidden = !!song.builtin;
     syncLoop();
     syncMetro();
     setBpm(state.bpm);
     if (state.sel) state.pos = state.sel.a;
+    layout = null;
     draw();
+    fillSongList();
+    closeEditor();
+  }
+
+  function fillSongList() {
+    const sel = $("songs");
+    sel.innerHTML = "";
+    for (const s of Library.list()) {
+      const o = document.createElement("option");
+      o.value = s.id;
+      o.textContent = s.title;
+      if (song && s.id === song.id) o.selected = true;
+      sel.appendChild(o);
+    }
+  }
+  $("songs").addEventListener("change", (e) => {
+    const s = Library.list().find((x) => x.id === e.target.value);
+    if (s) loadSong(s);
+  });
+  $("delsong").addEventListener("click", () => {
+    if (song.builtin) return;
+    const box = $("confirmdel");
+    box.hidden = false;
+  });
+  $("delno").addEventListener("click", () => ($("confirmdel").hidden = true));
+  $("delyes").addEventListener("click", () => {
+    $("confirmdel").hidden = true;
+    Library.remove(song.id);
+    loadSong(Library.list()[0]);
+  });
+
+  // ---------- 악보 고치기 ----------
+  function openEditor() {
+    $("editor").hidden = false;
+    $("edittext").value = Library.toText(song);
+    $("editmsg").textContent = "";
+    $("edit").setAttribute("aria-expanded", "true");
+  }
+  function closeEditor() {
+    $("editor").hidden = true;
+    $("edit").setAttribute("aria-expanded", "false");
+  }
+  $("edit").addEventListener("click", () => ($("editor").hidden ? openEditor() : closeEditor()));
+  $("editcancel").addEventListener("click", closeEditor);
+  $("editapply").addEventListener("click", () => {
+    const next = Library.fromText($("edittext").value, song);
+    const msg = $("editmsg");
+    if (!next.bars.length) return (msg.textContent = "마디가 하나도 없어요.");
+    const problems = Library.check(next);
+    const hard = problems.filter((p) => !/길이가/.test(p.msg));
+    if (hard.length) {
+      msg.textContent = hard.map((p) => p.msg).join("\n");
+      return;
+    }
+    next.bars = next.bars.map(({ up, down, note }) => ({ up, down, note }));
+    try {
+      loadSong(Library.save(next));
+    } catch (e) {
+      msg.textContent = e.message;
+      return;
+    }
+    showWarnings(problems.map((p) => p.msg));
+  });
+
+  function showWarnings(list) {
+    const box = $("warnings");
+    box.hidden = !list.length;
+    const ul = $("warnlist");
+    ul.innerHTML = "";
+    list.slice(0, 30).forEach((w) => {
+      const li = document.createElement("li");
+      li.textContent = w;
+      ul.appendChild(li);
+    });
+  }
+
+  // ---------- 화면 전환 ----------
+  function show(view) {
+    $("practice").hidden = view !== "practice";
+    $("import").hidden = view !== "import";
+    document.querySelectorAll("[data-view]").forEach((b) => b.setAttribute("aria-current", String(b.dataset.view === view)));
+    if (view === "practice" && song) draw();
+  }
+  document.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => show(b.dataset.view)));
+
+  Importer.init((converted) => {
+    const s = Library.save({
+      title: converted.title,
+      bpm: converted.bpm,
+      time: converted.time,
+      bars: converted.bars,
+    });
+    loadSong(s);
+    show("practice");
+    const lens = Library.check(s).map((p) => p.msg);
+    showWarnings([...converted.warnings, ...lens]);
+  });
+
+  function boot(d) {
+    let last = null;
+    try {
+      last = localStorage.getItem("drum-player:last");
+    } catch {}
+    const list = Library.list();
+    loadSong(list.find((s) => s.id === last) || list[0], d);
     DrumAudio.load((n, all) => {
       $("loadinfo").textContent = n < all ? `드럼 소리 불러오는 중 ${n}/${all}` : "";
     });
