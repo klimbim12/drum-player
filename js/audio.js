@@ -1,4 +1,5 @@
-// Web Audio로 드럼 소리를 직접 합성해요 (녹음 파일 없이 동작).
+// 실제 어쿠스틱 드럼 녹음(SM Drums, 퍼블릭 도메인)을 재생해요.
+// 소리 파일을 불러오기 전에는 합성한 소리로 대신 재생해요.
 
 window.DrumAudio = (() => {
   let ctx = null;
@@ -62,9 +63,49 @@ window.DrumAudio = (() => {
     click: (t, v) => toneHit(t, v >= 1 ? 1600 : 1100, v >= 1 ? 1600 : 1100, 0.25, 0.04, "square"),
   };
 
-  function play(id, t, accent) {
-    (SOUNDS[id] || SOUNDS.sn)(t, accent ? 1 : 0.75);
+  const KIT = ["bd", "sn", "hh", "oh", "rd", "cr", "ht", "mt", "ft"];
+  const MIX = { hh: 0.55, oh: 0.6, rd: 0.6, cr: 0.7, bd: 1.0, sn: 0.9, ht: 0.85, mt: 0.85, ft: 0.9 };
+  const buffers = {};
+  let loading = null;
+
+  // 소리 파일 불러오기. onProgress(받은 개수, 전체 개수)
+  function load(onProgress) {
+    if (loading) return loading;
+    init();
+    const files = KIT.flatMap((k) => [`${k}_hi`, `${k}_lo`]);
+    let done = 0;
+    loading = Promise.all(
+      files.map(async (name) => {
+        try {
+          const res = await fetch(`sounds/${name}.mp3`);
+          const data = await res.arrayBuffer();
+          buffers[name] = await new Promise((ok, no) => ctx.decodeAudioData(data, ok, no));
+        } catch (e) {
+          console.warn("소리를 못 불러왔어요:", name, e);
+        }
+        onProgress && onProgress(++done, files.length);
+      })
+    );
+    return loading;
   }
 
-  return { init, play, get ctx() { return ctx; } };
+  function play(id, t, accent) {
+    if (id === "click") return SOUNDS.click(t, accent ? 1 : 0.75);
+    const buf = buffers[`${id}_${accent || id === "bd" ? "hi" : "lo"}`];
+    if (!buf) return (SOUNDS[id] || SOUNDS.sn)(t, accent ? 1 : 0.75);
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const g = ctx.createGain();
+    g.gain.value = MIX[id] || 0.8;
+    src.connect(g).connect(master);
+    // 하이햇은 이전 소리를 끊어서 실제처럼 들리게
+    if (id === "hh" || id === "oh") {
+      if (lastHat && lastHat.t < t) lastHat.g.gain.setTargetAtTime(0, t, 0.01);
+      lastHat = { g, t };
+    }
+    src.start(t);
+  }
+  let lastHat = null;
+
+  return { init, load, play, get ctx() { return ctx; } };
 })();

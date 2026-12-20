@@ -214,6 +214,7 @@
   async function play() {
     const ctx = DrumAudio.init();
     if (ctx.state !== "running") await ctx.resume();
+    await DrumAudio.load();
     const { a, b } = range();
     let start = state.pos;
     if (start < a || start >= b) start = a;
@@ -319,6 +320,9 @@
     setBpm(state.bpm);
     if (state.sel) state.pos = state.sel.a;
     draw();
+    DrumAudio.load((n, all) => {
+      $("loadinfo").textContent = n < all ? `드럼 소리 불러오는 중 ${n}/${all}` : "";
+    });
   }
   const hot = window.claude && window.claude.hot;
   if (hot) hot.snapshot(() => ({ bpm: state.bpm, loop: state.loop, metro: state.metro, sel: state.sel }));
