@@ -10,6 +10,8 @@ window.Importer = (() => {
     onDone = done;
     const input = $("file");
     input.addEventListener("change", () => input.files.length && addFiles([...input.files]).then(() => (input.value = "")));
+    const cam = $("camera");
+    cam.addEventListener("change", () => cam.files.length && addFiles([...cam.files]).then(() => (cam.value = "")));
     const drop = $("drop");
     drop.addEventListener("dragover", (e) => {
       e.preventDefault();
@@ -124,7 +126,7 @@ window.Importer = (() => {
     ctx.fillStyle = "#fff";
     ctx.fillRect(0, 0, c.width, c.height);
     ctx.drawImage(img, 0, 0, c.width, c.height);
-    pages.push({ canvas: c, crop: null, on: true, name: file.name || "붙여넣은 이미지" });
+    pages.push({ canvas: c, crop: null, on: true, name: file.name && !/^image\.(jpe?g|png)$/i.test(file.name) ? file.name : `사진 ${pages.length + 1}` });
   }
 
   function renderPages() {

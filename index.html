@@ -120,10 +120,14 @@
 
   <label id="drop" class="drop" for="file">
     <strong>PDF나 사진을 여기에 놓거나 눌러서 고르세요</strong>
-    <span>화면 캡처는 이 화면에서 바로 붙여넣기(⌘V / Ctrl+V) 해도 돼요</span>
+    <span class="phoneonly">폰에서는 아래 "사진 찍어서 가져오기"로 악보를 바로 찍을 수 있어요</span>
+    <span class="deskonly">화면 캡처는 이 화면에서 바로 붙여넣기(⌘V / Ctrl+V) 해도 돼요</span>
     <input id="file" type="file" accept="application/pdf,image/*" multiple>
   </label>
   <div class="cloudbtns">
+    <label class="pill solid camera" for="camera">사진 찍어서 가져오기
+      <input id="camera" type="file" accept="image/*" capture="environment">
+    </label>
     <button id="odbtn" class="pill" hidden>원드라이브에서 가져오기</button>
     <button id="gdbtn" class="pill" hidden>구글 드라이브에서 가져오기</button>
   </div>

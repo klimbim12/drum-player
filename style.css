@@ -162,3 +162,9 @@ input[type=text], input[type=number], input[type=password] { font: inherit; font
 .odrow.folder { font-weight: 700; }
 .odrow.folder::after { content: "›"; margin-left: auto; font-size: 20px; color: var(--muted); }
 .odrow input { width: 20px; height: 20px; accent-color: var(--lime); }
+
+/* 카메라: 터치 기기에서만 */
+.camera { cursor: pointer; position: relative; }
+.camera input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.camera, .phoneonly { display: none; }
+@media (pointer: coarse) { .camera { display: inline-flex; } .phoneonly { display: block; } .deskonly { display: none; } }
