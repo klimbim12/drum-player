@@ -122,6 +122,27 @@
     <span>화면 캡처는 이 화면에서 바로 붙여넣기(⌘V / Ctrl+V) 해도 돼요</span>
     <input id="file" type="file" accept="application/pdf,image/*" multiple>
   </label>
+  <button id="odbtn" class="pill odbtn" hidden>원드라이브에서 가져오기</button>
+
+  <div id="onedrive" class="modal" hidden role="dialog" aria-label="원드라이브에서 고르기">
+    <div class="modalbox">
+      <div class="modalhead">
+        <strong>원드라이브</strong>
+        <button id="odclose" class="pill">닫기</button>
+      </div>
+      <form id="odsearchform" class="keyform">
+        <input id="odq" type="text" placeholder="파일 이름으로 찾기" aria-label="파일 찾기">
+        <button class="pill">찾기</button>
+      </form>
+      <div class="odnav">
+        <button id="odup" class="pill" disabled>위로</button>
+        <span id="odpath"></span>
+      </div>
+      <p id="odmsg" class="istatus"></p>
+      <ul id="odlist" class="odlist"></ul>
+      <button id="odtake" class="round big wide" disabled>가져오기</button>
+    </div>
+  </div>
 
   <div id="pagebar" class="pagebar" hidden>
     <span>체크한 쪽만 변환해요. 일부만 쓰려면 쪽 위를 드래그해서 잘라요.</span>
@@ -142,6 +163,7 @@
 
   <section id="keybox" class="keybox">
     <h2>Anthropic API 키</h2>
+    <p id="openclaude" class="meta" hidden>API 키 없이 무료로 쓰려면 Claude 안에서 공유받은 플레이어 페이지를 열어 주세요. 그 페이지에서는 Claude 계정으로 변환해요.</p>
     <p class="meta">변환은 내 API 키로 해요. 키는 이 브라우저에만 저장되고 Anthropic 말고는 어디에도 보내지 않아요.
       키는 <a href="https://console.anthropic.com/settings/keys">Anthropic 콘솔</a>에서 만들 수 있고, 악보 한 쪽에 보통 몇십~몇백 원 정도 들어요.</p>
     <div id="keyform" class="keyform">
@@ -159,6 +181,7 @@
 <script src="https://cdn.jsdelivr.net/npm/vexflow@4.2.5/build/cjs/vexflow.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";</script>
+<script src="js/config.js"></script>
 <script src="js/song.js"></script>
 <script src="js/notation.js"></script>
 <script src="js/score.js"></script>
@@ -166,6 +189,7 @@
 <script src="js/library.js"></script>
 <script src="js/convert.js"></script>
 <script src="js/importer.js"></script>
+<script src="js/onedrive.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

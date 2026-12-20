@@ -51,10 +51,17 @@ window.Importer = (() => {
       syncKey();
     });
     syncKey();
+    OneDrive.init(addFiles);
   }
 
   async function syncKey() {
     const has = !!Convert.getKey();
+    // Claude 안이면 확인이 끝날 때까지 키 칸을 숨겨둬요
+    if (window.claude && !has) {
+      $("keybox").hidden = true;
+      $("claudenote").hidden = false;
+      $("claudenote").textContent = "Claude 계정을 확인하는 중…";
+    }
     $("keyset").hidden = !has;
     $("keyform").hidden = has;
     const m = await Convert.method();
@@ -62,6 +69,8 @@ window.Importer = (() => {
     // Claude 안에서 열면 로그인한 Claude 계정으로 변환하므로 API 키 칸을 숨겨요
     $("keybox").hidden = inClaude && !has;
     $("claudenote").hidden = !inClaude || has;
+    $("claudenote").textContent = "Claude 계정으로 변환해요. API 키는 필요 없고, 처음 한 번 허락을 물어봐요.";
+    $("openclaude").hidden = inClaude || has;
   }
 
   function status(text, bad) {
@@ -243,5 +252,5 @@ window.Importer = (() => {
     }
   }
 
-  return { init };
+  return { init, addFiles };
 })();

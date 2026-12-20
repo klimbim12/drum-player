@@ -149,3 +149,15 @@ input[type=text], input[type=number], input[type=password] { font: inherit; font
 .keybox a { color: var(--lime); }
 .keyform { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
 .keyform input { flex: 1 1 220px; }
+
+/* 원드라이브 */
+.odbtn { margin: -6px 0 16px; }
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: grid; place-items: center; padding: 16px; z-index: 10; }
+.modalbox { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; width: min(560px, 100%); max-height: 90vh; display: flex; flex-direction: column; gap: 10px; }
+.modalhead { display: flex; justify-content: space-between; align-items: center; }
+.odnav { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; }
+.odlist { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; border: 1px solid var(--line); border-radius: 10px; min-height: 160px; }
+.odrow { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; font-size: 15px; cursor: pointer; }
+.odrow.folder { font-weight: 700; }
+.odrow.folder::after { content: "›"; margin-left: auto; font-size: 20px; color: var(--muted); }
+.odrow input { width: 20px; height: 20px; accent-color: var(--lime); }

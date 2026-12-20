@@ -20,6 +20,9 @@
 변환은 쓰는 사람 각자의 Anthropic API 키로 해요(서버 없음). 키는 `악보 가져오기` 화면에 넣으면 그 브라우저의 localStorage에만 저장되고, 브라우저에서 Anthropic API로 바로 보내요.
 키는 https://console.anthropic.com/settings/keys 에서 만들 수 있어요. 모델은 `claude-opus-5-5`를 써요 (`js/convert.js`).
 
+### 원드라이브에서 가져오기
+`js/config.js`의 `ONEDRIVE_CLIENT_ID`에 Microsoft Entra 앱의 클라이언트 ID를 넣으면 "원드라이브에서 가져오기" 버튼이 나타나요(github.io 버전에서만). 앱 등록 때 플랫폼은 SPA, 리디렉션 URI는 `https://klimbim12.github.io/drum-player/`, 권한은 `Files.Read`예요.
+
 ## 실행
 빌드 과정이 없어요. `index.html`을 브라우저로 열거나, GitHub Pages에 올리면 바로 동작해요.
 
