@@ -122,7 +122,10 @@
     <span>화면 캡처는 이 화면에서 바로 붙여넣기(⌘V / Ctrl+V) 해도 돼요</span>
     <input id="file" type="file" accept="application/pdf,image/*" multiple>
   </label>
-  <button id="odbtn" class="pill odbtn" hidden>원드라이브에서 가져오기</button>
+  <div class="cloudbtns">
+    <button id="odbtn" class="pill" hidden>원드라이브에서 가져오기</button>
+    <button id="gdbtn" class="pill" hidden>구글 드라이브에서 가져오기</button>
+  </div>
 
   <div id="onedrive" class="modal" hidden role="dialog" aria-label="원드라이브에서 고르기">
     <div class="modalbox">
@@ -190,6 +193,7 @@
 <script src="js/convert.js"></script>
 <script src="js/importer.js"></script>
 <script src="js/onedrive.js"></script>
+<script src="js/gdrive.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

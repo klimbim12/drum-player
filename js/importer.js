@@ -52,6 +52,7 @@ window.Importer = (() => {
     });
     syncKey();
     OneDrive.init(addFiles);
+    GDrive.init(addFiles);
   }
 
   async function syncKey() {

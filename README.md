@@ -23,6 +23,9 @@
 ### 원드라이브에서 가져오기
 `js/config.js`의 `ONEDRIVE_CLIENT_ID`에 Microsoft Entra 앱의 클라이언트 ID를 넣으면 "원드라이브에서 가져오기" 버튼이 나타나요(github.io 버전에서만). 앱 등록 때 플랫폼은 SPA, 리디렉션 URI는 `https://klimbim12.github.io/drum-player/`, 권한은 `Files.Read`예요.
 
+### 구글 드라이브에서 가져오기
+`js/config.js`의 `GOOGLE_CLIENT_ID`, `GOOGLE_API_KEY`, `GOOGLE_APP_ID`(프로젝트 번호)를 넣으면 버튼이 나타나요(github.io 버전에서만). Google Picker API와 Drive API를 켜고, 권한은 `drive.file`(고른 파일만)을 써요.
+
 ## 실행
 빌드 과정이 없어요. `index.html`을 브라우저로 열거나, GitHub Pages에 올리면 바로 동작해요.
 
