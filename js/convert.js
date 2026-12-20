@@ -166,5 +166,5 @@ RULES
     };
   }
 
-  return { convert, method, getKey, setKey, SYSTEM, SCHEMA };
+  return { convert, method, claudeAvailable: claudeSample, getKey, setKey, SYSTEM, SCHEMA };
 })();

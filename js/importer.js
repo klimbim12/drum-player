@@ -58,8 +58,10 @@ window.Importer = (() => {
     $("keyset").hidden = !has;
     $("keyform").hidden = has;
     const m = await Convert.method();
-    $("keynote").textContent =
-      m.kind === "claude" ? "Claude 안에서 열려 있어서 키 없이도 변환할 수 있어요." : "";
+    const inClaude = m.kind === "claude" || (has && !!(await Convert.claudeAvailable()));
+    // Claude 안에서 열면 로그인한 Claude 계정으로 변환하므로 API 키 칸을 숨겨요
+    $("keybox").hidden = inClaude && !has;
+    $("claudenote").hidden = !inClaude || has;
   }
 
   function status(text, bad) {

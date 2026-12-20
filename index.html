@@ -137,13 +137,13 @@
     </div>
     <button id="convert" class="round big wide" disabled>AI로 변환하기</button>
     <p id="istatus" class="istatus" role="status"></p>
+    <p id="claudenote" class="meta" hidden>Claude 계정으로 변환해요. API 키는 필요 없고, 처음 한 번 허락을 물어봐요.</p>
   </div>
 
-  <section class="keybox">
+  <section id="keybox" class="keybox">
     <h2>Anthropic API 키</h2>
     <p class="meta">변환은 내 API 키로 해요. 키는 이 브라우저에만 저장되고 Anthropic 말고는 어디에도 보내지 않아요.
       키는 <a href="https://console.anthropic.com/settings/keys">Anthropic 콘솔</a>에서 만들 수 있고, 악보 한 쪽에 보통 몇십~몇백 원 정도 들어요.</p>
-    <p id="keynote" class="meta"></p>
     <div id="keyform" class="keyform">
       <input id="apikey" type="password" placeholder="sk-ant-..." autocomplete="off" aria-label="API 키">
       <button id="savekey" class="pill solid">저장</button>
